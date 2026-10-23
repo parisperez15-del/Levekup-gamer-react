@@ -1,0 +1,82 @@
+/* =========================================================
+   LEVEL-UP GAMER · Tema oscuro sobre Bootstrap 5
+   Se carga DESPUÉS de bootstrap.min.css (ver main.jsx) para
+   sobrescribir colores. La parte responsiva la hace Bootstrap
+   (grilla Row/Col, Navbar expand, Table responsive); aquí solo
+   hay colores, tipografía y 2 media queries puntuales.
+   Paleta del caso: negro, azul eléctrico, verde neón,
+   Orbitron (títulos) y Roboto (texto).
+   ========================================================= */
+:root {
+  --bg: #0a0a0d;
+  --surface: #1b1b22;
+  --surface-2: #24242e;
+  --line: #33333f;
+  --text: #ffffff;
+  --text-dim: #d3d3d3;
+  --text-faint: #8c8c99;
+  --azul: #1e90ff;
+  --verde: #39ff14;
+}
+
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle at 50% 0%, rgba(30, 144, 255, 0.08), transparent 60%);
+  background-attachment: fixed;
+  color: var(--text-dim);
+  font-family: 'Roboto', Arial, sans-serif;
+}
+h1, h2, h3, h4, h5, h6, .marca { font-family: 'Orbitron', 'Roboto', sans-serif; color: var(--text); }
+a { color: var(--azul); }
+.texto-tenue { color: var(--text-faint) !important; }
+.precio { color: var(--verde); font-weight: 700; }
+
+.navbar-levelup { background: rgba(10, 10, 13, 0.95); border-bottom: 1px solid var(--line); }
+.navbar-levelup .nav-link.active { color: var(--verde) !important; }
+.marca { color: var(--text) !important; font-weight: 800; }
+
+.hero-carousel { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+.hero-slide {
+  min-height: 300px; padding: 48px 64px; text-align: center;
+  background: linear-gradient(135deg, #10203a, #0d2a14);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.hero-emoji { font-size: 64px; }
+
+.card, .tarjeta-producto, .tarjeta-info, .tarjeta-form, .tarjeta-categoria {
+  background: var(--surface); border: 1px solid var(--line); color: var(--text-dim);
+}
+.tarjeta-producto .card-title { color: var(--text); }
+.tarjeta-producto .card-img-top, .tarjeta-categoria .card-img { background: var(--surface-2); aspect-ratio: 4 / 3; object-fit: contain; padding: 12px; }
+.tarjeta-producto, .tarjeta-categoria { transition: transform .15s, border-color .15s; }
+.tarjeta-producto:hover, .tarjeta-categoria:hover, .tarjeta-categoria.activa { transform: translateY(-3px); border-color: var(--azul); }
+.tarjeta-categoria { color: var(--text) !important; }
+.detalle-img { background: var(--surface-2); padding: 24px; width: 100%; }
+.blog-emoji { font-size: 64px; text-align: center; background: var(--surface-2); padding: 24px; border-radius: 8px; }
+
+.form-control, .form-select { background-color: var(--surface-2); color: var(--text); border-color: var(--line); }
+.form-control:focus, .form-select:focus { background-color: var(--surface-2); color: var(--text); }
+.form-control::placeholder { color: var(--text-faint); }
+.form-control:disabled, .form-select:disabled { background-color: #15151b; color: var(--text-faint); }
+.form-label { color: var(--text-dim); }
+
+.breadcrumb-item.active { color: var(--text-faint); }
+.admin-sidebar { min-height: 100vh; background: var(--surface); border-right: 1px solid var(--line); }
+.admin-sidebar .nav-link { color: var(--text-dim); border-radius: 6px; }
+.admin-sidebar .nav-link.active { background: var(--azul); color: #fff; }
+
+.site-footer { background: #07070a; border-top: 1px solid var(--line); padding: 32px 0 20px; }
+
+/* Ajustes responsivos puntuales (lo demás lo resuelve la grilla de Bootstrap) */
+@media (max-width: 991.98px) {
+  .admin-sidebar { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 575.98px) {
+  .hero-slide { padding: 32px 20px; min-height: 240px; }
+  .hero-emoji { font-size: 44px; }
+}
+@media print { .no-imprimir, nav, footer { display: none !important; } }
+
+/* Menú un poco más compacto en notebooks para que quepa en una sola línea */
+@media (min-width: 992px) and (max-width: 1399.98px) { .small-nav .nav-link { padding-left: .4rem; padding-right: .4rem; font-size: .92rem; } }
+.navbar-levelup .btn { white-space: nowrap; }
