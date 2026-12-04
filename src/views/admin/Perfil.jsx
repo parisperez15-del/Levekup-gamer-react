@@ -1,4 +1,3 @@
-/** Perfil.jsx — Datos del usuario logueado (lectura desde el Context de sesión). */
 import { Card, ListGroup } from 'react-bootstrap'
 import { useSesion } from '../../context/SesionContext'
 

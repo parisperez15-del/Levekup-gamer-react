@@ -1,37 +1,41 @@
-/**
- * AdminCategorias.jsx — Nueva categoría / Editar categoría / Eliminar.
- * Estados: lista, nueva (input), editando (nombre en edición) y textoEdicion.
- */
 import { useState } from 'react'
-import { Form, Button, ListGroup, Alert, InputGroup } from 'react-bootstrap'
-import { obtenerCategorias, crearCategoria, actualizarCategoria, eliminarCategoria } from '../../data/categorias'
+import { Form, Button, ListGroup, Alert, InputGroup, Badge } from 'react-bootstrap'
+import { obtenerCategoriasDetalle, crearCategoria, actualizarCategoria, eliminarCategoria } from '../../data/categorias'
 
 export default function AdminCategorias() {
-  const [lista, setLista] = useState(obtenerCategorias)
+  const [lista, setLista] = useState(obtenerCategoriasDetalle)
   const [nueva, setNueva] = useState('')
   const [editando, setEditando] = useState(null)
   const [textoEdicion, setTextoEdicion] = useState('')
   const [error, setError] = useState('')
 
-  const refrescar = () => setLista(obtenerCategorias())
+  const refrescar = () => setLista(obtenerCategoriasDetalle())
 
-  function agregar(e) {
-    e.preventDefault()
+  async function ejecutar(operacion) {
     try {
-      crearCategoria(nueva)
-      setNueva('')
+      await operacion()
       setError('')
       refrescar()
+      return true
     } catch (err) {
       setError(err.message)
+      return false
     }
   }
 
-  function guardarEdicion(nombre) {
+  async function agregar(e) {
+    e.preventDefault()
+    if (await ejecutar(() => crearCategoria(nueva))) setNueva('')
+  }
+
+  async function guardarEdicion(nombre) {
     if (!textoEdicion.trim()) return
-    actualizarCategoria(nombre, textoEdicion)
-    setEditando(null)
-    refrescar()
+    if (await ejecutar(() => actualizarCategoria(nombre, textoEdicion))) setEditando(null)
+  }
+
+  function eliminar(nombre) {
+    if (!window.confirm(`¿Eliminar la categoría ${nombre}?`)) return
+    ejecutar(() => eliminarCategoria(nombre))
   }
 
   return (
@@ -45,12 +49,12 @@ export default function AdminCategorias() {
         </InputGroup>
       </Form>
       <ListGroup style={{ maxWidth: 600 }}>
-        {lista.map((c) => (
-          <ListGroup.Item key={c} variant="dark" className="d-flex justify-content-between align-items-center gap-2">
+        {lista.map(({ id, nombre: c, cantidadProductos }) => (
+          <ListGroup.Item key={id} variant="dark" className="d-flex justify-content-between align-items-center gap-2">
             {editando === c ? (
-              <Form.Control size="sm" value={textoEdicion} onChange={(e) => setTextoEdicion(e.target.value)} />
+              <Form.Control size="sm" aria-label="Nuevo nombre" value={textoEdicion} onChange={(e) => setTextoEdicion(e.target.value)} />
             ) : (
-              <span>{c}</span>
+              <span>{c} <Badge bg="secondary" pill>{cantidadProductos}</Badge></span>
             )}
             <div className="text-nowrap">
               {editando === c ? (
@@ -58,7 +62,7 @@ export default function AdminCategorias() {
               ) : (
                 <Button size="sm" variant="outline-primary" onClick={() => { setEditando(c); setTextoEdicion(c) }}>Editar</Button>
               )}{' '}
-              <Button size="sm" variant="outline-danger" onClick={() => { eliminarCategoria(c); refrescar() }}>Eliminar</Button>
+              <Button size="sm" variant="outline-danger" onClick={() => eliminar(c)}>Eliminar</Button>
             </div>
           </ListGroup.Item>
         ))}

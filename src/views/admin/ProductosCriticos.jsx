@@ -1,9 +1,18 @@
-/** ProductosCriticos.jsx — Listado de productos con stock <= stock crítico. */
-import { Table, Alert } from 'react-bootstrap'
-import { obtenerProductosCriticos } from '../../data/productos'
+import { useEffect, useState } from 'react'
+import { Table, Alert, Spinner } from 'react-bootstrap'
+import { api } from '../../api/cliente'
 
 export default function ProductosCriticos() {
-  const criticos = obtenerProductosCriticos()
+  const [criticos, setCriticos] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    api.get('/productos/criticos').then(setCriticos).catch((e) => setError(e.message))
+  }, [])
+
+  if (error) return <Alert variant="danger">{error}</Alert>
+  if (!criticos) return <Spinner animation="border" />
+
   return (
     <>
       <h1 className="fs-3">Productos críticos</h1>

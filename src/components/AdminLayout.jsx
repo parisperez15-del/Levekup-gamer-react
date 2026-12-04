@@ -1,13 +1,9 @@
-/**
- * AdminLayout.jsx — Plantilla del panel administrador.
- * Menú lateral (sidebar) + contenido. Responsivo:
- *  - En PC (lg+): sidebar fijo a la izquierda (Col lg={2}).
- *  - En celular: el sidebar pasa ARRIBA a ancho completo (Col xs={12}).
- * Las opciones marcadas soloAdmin se ocultan si el usuario es Vendedor.
- */
-import { Container, Row, Col, Nav, Button } from 'react-bootstrap'
+import { useEffect, useState } from 'react'
+import { Container, Row, Col, Nav, Button, Spinner, Alert } from 'react-bootstrap'
 import { NavLink, Outlet, Link, useNavigate } from 'react-router-dom'
 import { useSesion } from '../context/SesionContext'
+import { cargarOrdenes } from '../data/ordenes'
+import { cargarUsuarios } from '../data/usuarios'
 
 const MENU = [
   { to: '/admin', texto: '📊 Dashboard', end: true },
@@ -22,6 +18,16 @@ const MENU = [
 export default function AdminLayout() {
   const { usuario, esAdmin, cerrarSesion } = useSesion()
   const navigate = useNavigate()
+  const [cargando, setCargando] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const pedidos = [cargarOrdenes()]
+    if (esAdmin) pedidos.push(cargarUsuarios())
+    Promise.all(pedidos)
+      .catch((e) => setError(e.message))
+      .finally(() => setCargando(false))
+  }, [esAdmin])
 
   function salir() {
     cerrarSesion()
@@ -46,7 +52,8 @@ export default function AdminLayout() {
           </div>
         </Col>
         <Col xs={12} lg={10} className="py-4 px-lg-4">
-          <Outlet />
+          {error && <Alert variant="danger">{error}</Alert>}
+          {cargando ? <Spinner animation="border" role="status" /> : <Outlet />}
         </Col>
       </Row>
     </Container>

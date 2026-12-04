@@ -1,7 +1,3 @@
-/**
- * Dashboard.jsx — Inicio del panel (Figura 9).
- * Tarjetas con métricas calculadas desde los archivos de datos + accesos rápidos.
- */
 import { Row, Col, Card } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import TarjetaEstadistica from '../../components/TarjetaEstadistica'
@@ -33,7 +29,7 @@ export default function Dashboard() {
       <Row xs={1} md={3} className="g-3 mb-4">
         <Col><TarjetaEstadistica titulo="Compras" valor={obtenerOrdenes().length} detalle={`Ventas: ${formatoCLP(totalVentas())}`} color="primary" icono="🛒" /></Col>
         <Col><TarjetaEstadistica titulo="Productos" valor={productos.length} detalle={`Inventario: ${inventario} u. · Críticos: ${obtenerProductosCriticos().length}`} color="success" icono="📦" /></Col>
-        <Col><TarjetaEstadistica titulo="Usuarios" valor={obtenerUsuarios().length} color="warning" icono="👥" /></Col>
+        {esAdmin && <Col><TarjetaEstadistica titulo="Usuarios" valor={obtenerUsuarios().length} color="warning" icono="👥" /></Col>}
       </Row>
       <Row xs={1} sm={2} lg={4} className="g-3">
         {ACCESOS.filter((a) => !a.soloAdmin || esAdmin).map((a) => (

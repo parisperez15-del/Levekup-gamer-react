@@ -1,14 +1,22 @@
-/** Boleta.jsx — "Mostrar boleta": detalle de una orden en el panel. */
-import { Card, Alert, Button, Badge } from 'react-bootstrap'
+import { useEffect, useState } from 'react'
+import { Card, Alert, Button, Badge, Spinner } from 'react-bootstrap'
 import { useNavigate, useParams } from 'react-router-dom'
-import { obtenerOrden } from '../../data/ordenes'
+import { obtenerOrden, buscarOrden } from '../../data/ordenes'
 import TablaResumen from '../../components/TablaResumen'
 import { formatoCLP } from '../../utils/formato'
 
 export default function Boleta() {
   const { numero } = useParams()
   const navigate = useNavigate()
-  const orden = obtenerOrden(numero)
+  const [orden, setOrden] = useState(() => obtenerOrden(numero))
+  const [buscando, setBuscando] = useState(!orden)
+
+  useEffect(() => {
+    if (orden) return
+    buscarOrden(numero).then(setOrden).catch(() => {}).finally(() => setBuscando(false))
+  }, [numero, orden])
+
+  if (buscando) return <Spinner animation="border" />
   if (!orden) return <Alert variant="danger">Orden no encontrada.</Alert>
   const d = orden.direccion
   return (

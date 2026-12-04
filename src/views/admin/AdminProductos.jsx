@@ -1,11 +1,5 @@
-/**
- * AdminProductos.jsx — "Mostrar productos" (READ + DELETE).
- * Estado 'productos' = copia de la lista; tras eliminar se recarga desde
- * el archivo de datos para que la tabla se actualice al instante.
- * El Vendedor puede ver, pero NO crear/editar/eliminar (renderizado condicional).
- */
 import { useState } from 'react'
-import { Table, Button, Form, Badge } from 'react-bootstrap'
+import { Table, Button, Form, Badge, Alert } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { obtenerProductos, eliminarProducto } from '../../data/productos'
 import { useSesion } from '../../context/SesionContext'
@@ -15,11 +9,17 @@ export default function AdminProductos() {
   const { esAdmin } = useSesion()
   const [productos, setProductos] = useState(obtenerProductos)
   const [filtro, setFiltro] = useState('')
+  const [error, setError] = useState('')
 
-  function eliminar(codigo) {
+  async function eliminar(codigo) {
     if (!window.confirm(`¿Eliminar el producto ${codigo}?`)) return
-    eliminarProducto(codigo)
-    setProductos(obtenerProductos()) // refresca la tabla
+    try {
+      await eliminarProducto(codigo)
+      setProductos(obtenerProductos())
+      setError('')
+    } catch (err) {
+      setError(err.message)
+    }
   }
 
   const visibles = productos.filter((p) => p.nombre.toLowerCase().includes(filtro.toLowerCase()) || p.codigo.toLowerCase().includes(filtro.toLowerCase()))
@@ -33,6 +33,7 @@ export default function AdminProductos() {
           {esAdmin && <Button as={Link} to="/admin/productos/nuevo" size="sm">+ Nuevo producto</Button>}
         </div>
       </div>
+      {error && <Alert variant="danger">{error}</Alert>}
       <Form.Control className="mb-3" placeholder="Filtrar por nombre o código" value={filtro} onChange={(e) => setFiltro(e.target.value)} />
       <Table responsive striped hover variant="dark" size="sm">
         <thead><tr><th>Código</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th>{esAdmin && <th>Acciones</th>}</tr></thead>

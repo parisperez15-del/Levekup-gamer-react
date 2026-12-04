@@ -1,12 +1,5 @@
-/**
- * ProductoForm.jsx — "Nuevo producto" y "Editar producto" (CREATE + UPDATE).
- * El MISMO componente sirve para ambos: si la URL trae :codigo es edición
- * (carga el producto en el estado inicial y bloquea el código), si no es nuevo.
- * Reglas (Anexo 1): código min 3; nombre máx 100; descripción máx 500;
- * precio >= 0; stock entero >= 0; stock crítico entero >= 0; categoría obligatoria.
- */
 import { useState } from 'react'
-import { Form, Button, Row, Col, Alert, Card } from 'react-bootstrap'
+import { Form, Button, Row, Col, Alert, Card, Spinner } from 'react-bootstrap'
 import { useNavigate, useParams } from 'react-router-dom'
 import CampoFormulario from '../../components/CampoFormulario'
 import { obtenerProductoPorCodigo, crearProducto, actualizarProducto } from '../../data/productos'
@@ -38,20 +31,23 @@ export default function ProductoForm() {
   })
   const [errores, setErrores] = useState({})
   const [mensaje, setMensaje] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
   const manejarCambio = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
-  function guardarFormulario(e) {
+  async function guardarFormulario(e) {
     e.preventDefault()
     const errs = validarProducto(form)
     setErrores(errs)
     if (Object.keys(errs).length) return
+    setEnviando(true)
     try {
-      if (esEdicion) actualizarProducto(codigo, form)
-      else crearProducto({ ...form, codigo: form.codigo.toUpperCase() })
+      if (esEdicion) await actualizarProducto(codigo, form)
+      else await crearProducto({ ...form, codigo: form.codigo.toUpperCase() })
       navigate('/admin/productos')
     } catch (err) {
       setMensaje(err.message)
+      setEnviando(false)
     }
   }
 
@@ -78,7 +74,10 @@ export default function ProductoForm() {
           </CampoFormulario>
           <CampoFormulario id="imagen" etiqueta="URL imagen (opcional)" valor={form.imagen || ''} onChange={manejarCambio} />
           <div className="d-flex gap-2">
-            <Button type="submit">{esEdicion ? 'Guardar cambios' : 'Crear producto'}</Button>
+            <Button type="submit" disabled={enviando}>
+              {enviando && <Spinner size="sm" animation="border" className="me-1" />}
+              {esEdicion ? 'Guardar cambios' : 'Crear producto'}
+            </Button>
             <Button variant="secondary" onClick={() => navigate('/admin/productos')}>Cancelar</Button>
           </div>
         </Form>

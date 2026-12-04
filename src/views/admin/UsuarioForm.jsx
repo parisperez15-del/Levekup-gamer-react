@@ -1,11 +1,5 @@
-/**
- * UsuarioForm.jsx — Nuevo usuario / Editar usuario (CREATE + UPDATE).
- * Reutiliza validarUsuario() de Registro.jsx (misma regla en dos lugares
- * = una sola función). Agrega el campo Tipo de usuario (rol).
- * En edición la contraseña puede quedar vacía (se conserva la anterior).
- */
 import { useState } from 'react'
-import { Form, Button, Row, Col, Alert, Card } from 'react-bootstrap'
+import { Form, Button, Row, Col, Alert, Card, Spinner } from 'react-bootstrap'
 import { useNavigate, useParams } from 'react-router-dom'
 import CampoFormulario from '../../components/CampoFormulario'
 import SelectorRegionComuna from '../../components/SelectorRegionComuna'
@@ -24,21 +18,24 @@ export default function UsuarioForm() {
   })
   const [errores, setErrores] = useState({})
   const [mensaje, setMensaje] = useState('')
+  const [enviando, setEnviando] = useState(false)
 
   const cambiar = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }))
   const manejarCambio = (e) => cambiar(e.target.name, e.target.value)
 
-  function guardarFormulario(e) {
+  async function guardarFormulario(e) {
     e.preventDefault()
     const errs = validarUsuario(form, { edicion: esEdicion })
     setErrores(errs)
     if (Object.keys(errs).length) return
+    setEnviando(true)
     try {
-      if (esEdicion) actualizarUsuario(run, form)
-      else crearUsuario({ ...form, run: form.run.toUpperCase() })
+      if (esEdicion) await actualizarUsuario(run, form)
+      else await crearUsuario({ ...form, run: form.run.toUpperCase() })
       navigate('/admin/usuarios')
     } catch (err) {
       setMensaje(err.message)
+      setEnviando(false)
     }
   }
 
@@ -63,7 +60,10 @@ export default function UsuarioForm() {
           <SelectorRegionComuna region={form.region} comuna={form.comuna} onCambiar={cambiar} errores={errores} />
           <CampoFormulario id="direccion" etiqueta="Dirección" requerido valor={form.direccion} onChange={manejarCambio} error={errores.direccion} />
           <div className="d-flex gap-2">
-            <Button type="submit">{esEdicion ? 'Guardar cambios' : 'Crear usuario'}</Button>
+            <Button type="submit" disabled={enviando}>
+              {enviando && <Spinner size="sm" animation="border" className="me-1" />}
+              {esEdicion ? 'Guardar cambios' : 'Crear usuario'}
+            </Button>
             <Button variant="secondary" onClick={() => navigate('/admin/usuarios')}>Cancelar</Button>
           </div>
         </Form>

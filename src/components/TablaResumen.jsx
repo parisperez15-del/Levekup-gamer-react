@@ -1,9 +1,3 @@
-/**
- * TablaResumen.jsx — Tabla de solo lectura con los ítems de una compra.
- * Se REUTILIZA en Checkout, Compra exitosa/fallida y Boleta (admin).
- * PROPS: items = [{ codigo, nombre, precio, cantidad, subtotal }]
- * <Table responsive> agrega scroll horizontal en pantallas chicas.
- */
 import { Table } from 'react-bootstrap'
 import { formatoCLP } from '../utils/formato'
 

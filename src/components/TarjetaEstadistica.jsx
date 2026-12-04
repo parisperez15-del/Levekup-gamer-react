@@ -1,4 +1,3 @@
-/** TarjetaEstadistica.jsx — Tarjeta de color del Dashboard. Props: titulo, valor, detalle, color (bg Bootstrap), icono. */
 import { Card } from 'react-bootstrap'
 
 export default function TarjetaEstadistica({ titulo, valor, detalle, color = 'primary', icono }) {
