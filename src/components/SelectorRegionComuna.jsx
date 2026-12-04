@@ -1,10 +1,3 @@
-/**
- * SelectorRegionComuna.jsx — Dos <select> encadenados.
- * Al cambiar la región se recalculan las comunas y se limpia la comuna
- * elegida (si no, quedaría una comuna de otra región).
- * PROPS (componente CONTROLADO: el estado vive en el formulario padre):
- *   region, comuna, onCambiar(campo, valor), errores {region, comuna}, deshabilitado
- */
 import { Row, Col } from 'react-bootstrap'
 import CampoFormulario from './CampoFormulario'
 import { REGIONES, obtenerComunas } from '../data/regiones'
@@ -23,7 +16,7 @@ export default function SelectorRegionComuna({ region, comuna, onCambiar, errore
           error={errores.region}
           onChange={(e) => {
             onCambiar('region', e.target.value)
-            onCambiar('comuna', '') // reinicia la comuna al cambiar región
+            onCambiar('comuna', '')
           }}
         >
           <option value="">Seleccione…</option>

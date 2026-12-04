@@ -1,22 +1,11 @@
-/**
- * App.jsx — COMPONENTE RAÍZ Y MAPA DE RUTAS
- * ------------------------------------------------------------------
- * Aquí se ve completo el "diagrama de flujo de navegación" del Anexo 1:
- *  - Rutas públicas de la TIENDA (con navbar + footer).
- *  - Rutas del ADMINISTRADOR bajo /admin, protegidas por <RutaProtegida>
- *    (solo Administrador o Vendedor) y con su propio layout (menú lateral).
- *
- * Los Providers envuelven todo para que el carrito y la sesión estén
- * disponibles en cualquier vista.
- */
 import { Routes, Route } from 'react-router-dom'
 import { CarritoProvider } from './context/CarritoContext'
 import { SesionProvider } from './context/SesionContext'
+import { DatosProvider } from './context/DatosContext'
 import TiendaLayout from './components/TiendaLayout'
 import AdminLayout from './components/AdminLayout'
 import RutaProtegida from './components/RutaProtegida'
 
-// ---- Vistas de la tienda ----
 import Home from './views/tienda/Home'
 import Productos from './views/tienda/Productos'
 import ProductoDetalle from './views/tienda/ProductoDetalle'
@@ -32,8 +21,8 @@ import Carrito from './views/tienda/Carrito'
 import Checkout from './views/tienda/Checkout'
 import ResultadoCompra from './views/tienda/ResultadoCompra'
 import NoEncontrado from './views/tienda/NoEncontrado'
+import MisCompras from './views/tienda/MisCompras'
 
-// ---- Vistas del administrador ----
 import Dashboard from './views/admin/Dashboard'
 import AdminProductos from './views/admin/AdminProductos'
 import ProductoForm from './views/admin/ProductoForm'
@@ -50,9 +39,9 @@ import Perfil from './views/admin/Perfil'
 export default function App() {
   return (
     <SesionProvider>
+      <DatosProvider>
       <CarritoProvider>
         <Routes>
-          {/* ===== TIENDA (pública) ===== */}
           <Route element={<TiendaLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/productos" element={<Productos />} />
@@ -69,10 +58,13 @@ export default function App() {
             <Route path="/carrito" element={<Carrito />} />
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/compra/:numero" element={<ResultadoCompra />} />
+            <Route
+              path="/mis-compras"
+              element={<RutaProtegida roles={['Cliente', 'Vendedor', 'Administrador']}><MisCompras /></RutaProtegida>}
+            />
             <Route path="*" element={<NoEncontrado />} />
           </Route>
 
-          {/* ===== ADMINISTRADOR (protegido) ===== */}
           <Route
             path="/admin"
             element={
@@ -85,10 +77,9 @@ export default function App() {
             <Route path="ordenes" element={<AdminOrdenes />} />
             <Route path="ordenes/:numero" element={<Boleta />} />
             <Route path="productos" element={<AdminProductos />} />
-            <Route path="productos/nuevo" element={<ProductoForm />} />
-            <Route path="productos/editar/:codigo" element={<ProductoForm />} />
+            <Route path="productos/nuevo" element={<RutaProtegida soloAdmin><ProductoForm /></RutaProtegida>} />
+            <Route path="productos/editar/:codigo" element={<RutaProtegida soloAdmin><ProductoForm /></RutaProtegida>} />
             <Route path="productos/criticos" element={<ProductosCriticos />} />
-            {/* Las siguientes son solo para Administrador (soloAdmin) */}
             <Route path="categorias" element={<RutaProtegida soloAdmin><AdminCategorias /></RutaProtegida>} />
             <Route path="usuarios" element={<RutaProtegida soloAdmin><AdminUsuarios /></RutaProtegida>} />
             <Route path="usuarios/nuevo" element={<RutaProtegida soloAdmin><UsuarioForm /></RutaProtegida>} />
@@ -99,6 +90,7 @@ export default function App() {
           </Route>
         </Routes>
       </CarritoProvider>
+      </DatosProvider>
     </SesionProvider>
   )
 }

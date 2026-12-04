@@ -1,4 +1,3 @@
-/** BlogDetalle.jsx — Detalle blog #1 / #2 (lee :id de la URL). */
 import { Container, Alert, Breadcrumb } from 'react-bootstrap'
 import { Link, useParams } from 'react-router-dom'
 import { obtenerBlog } from '../../data/blogs'

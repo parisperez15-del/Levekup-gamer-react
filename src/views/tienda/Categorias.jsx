@@ -1,8 +1,3 @@
-/**
- * Categorias.jsx — Vista "Categorías" y "Categoría #1" (nueva en Etapa 2).
- * Arriba: tarjetas con todas las categorías. Abajo: productos de la
- * categoría elegida (viene en la URL /categorias/:nombre).
- */
 import { Container, Row, Col, Card } from 'react-bootstrap'
 import { Link, useParams } from 'react-router-dom'
 import ProductGrid from '../../components/ProductGrid'

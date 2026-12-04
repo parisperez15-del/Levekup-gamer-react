@@ -1,4 +1,3 @@
-/** Nosotros.jsx — Página informativa (estática). */
 import { Container, Row, Col, Card } from 'react-bootstrap'
 
 const VALORES = [
@@ -15,7 +14,7 @@ export default function Nosotros() {
       <Row xs={1} md={3} className="g-3">
         {VALORES.map((v) => (
           <Col key={v.t}>
-            <Card className="h-100 tarjeta-info"><Card.Body><h2 className="fs-5">{v.t}</h2><p className="mb-0">{v.d}</p></Card.Body></Card>
+            <Card as="section" className="h-100 tarjeta-info"><Card.Body><h2 className="fs-5">{v.t}</h2><p className="mb-0">{v.d}</p></Card.Body></Card>
           </Col>
         ))}
       </Row>

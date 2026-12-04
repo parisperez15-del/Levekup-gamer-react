@@ -1,12 +1,3 @@
-/**
- * Productos.jsx — Catálogo con FILTROS (interactividad mejorada).
- * Estados:
- *  - categoria: filtro por <select>
- *  - orden: ordenar por precio/nombre
- * El texto de búsqueda viene de la URL (?q=...) que envía el navbar.
- * La lista filtrada se calcula en cada render a partir del estado
- * (no se guarda en otro estado: así nunca queda desincronizada).
- */
 import { useState } from 'react'
 import { Container, Row, Col, Form } from 'react-bootstrap'
 import { useSearchParams } from 'react-router-dom'

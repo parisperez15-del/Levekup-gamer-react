@@ -1,9 +1,3 @@
-/**
- * Contacto.jsx — Formulario de contacto.
- * Estados: form {nombre, correo, comentario}, errores, enviado (bool).
- * Reglas: nombre obligatorio máx 100; correo con dominio permitido (máx 100);
- * comentario obligatorio máx 500. Muestra contador de caracteres en vivo.
- */
 import { useState } from 'react'
 import { Container, Card, Form, Button, Alert } from 'react-bootstrap'
 import CampoFormulario from '../../components/CampoFormulario'

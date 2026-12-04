@@ -1,4 +1,3 @@
-/** Blogs.jsx — Listado de blogs; cada tarjeta lleva a /blogs/:id */
 import { Container, Row, Col, Card, Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { BLOGS } from '../../data/blogs'
@@ -10,7 +9,7 @@ export default function Blogs() {
       <Row xs={1} md={2} className="g-4">
         {BLOGS.map((b) => (
           <Col key={b.id}>
-            <Card className="h-100 tarjeta-info">
+            <Card as="article" className="h-100 tarjeta-info">
               <div className="blog-emoji">{b.emoji}</div>
               <Card.Body>
                 <h2 className="fs-5">{b.titulo}</h2>

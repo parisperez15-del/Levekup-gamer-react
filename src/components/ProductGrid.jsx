@@ -1,15 +1,3 @@
-/**
- * ProductGrid.jsx — Grilla RESPONSIVA de productos.
- * Columnas según tamaño de pantalla (sistema de 12 columnas de Bootstrap):
- *   xs=1 -> 1 por fila en celular
- *   sm=2 -> 2 por fila en celular grande
- *   md=3 -> 3 por fila en tablet
- *   lg=4 -> 4 por fila en PC
- * Props: productos (array), mensajeVacio (texto si no hay resultados).
- * Agregar al carrito se resuelve aquí con useCarrito() para que todas las
- * vistas que muestran grillas (Home, Productos, Ofertas, Categorías) lo
- * hagan igual. Muestra un aviso (Toast) al agregar: estado local 'aviso'.
- */
 import { useState } from 'react'
 import { Row, Col, Alert, Toast, ToastContainer } from 'react-bootstrap'
 import ProductCard from './ProductCard'

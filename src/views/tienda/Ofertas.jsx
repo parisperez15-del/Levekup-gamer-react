@@ -1,4 +1,3 @@
-/** Ofertas.jsx — Vista nueva: solo productos con precioOferta < precio. */
 import { Container } from 'react-bootstrap'
 import ProductGrid from '../../components/ProductGrid'
 import { obtenerProductosEnOferta } from '../../data/productos'

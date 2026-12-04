@@ -1,28 +1,21 @@
-/**
- * AppNavbar.jsx — Barra de navegación de la tienda.
- * - Usa <Navbar expand="lg"> de React-Bootstrap: en pantallas chicas (< 992px)
- *   el menú se colapsa en un botón "hamburguesa" (diseño responsivo).
- * - NavLink (react-router) marca automáticamente el link activo.
- * - Lee el carrito y la sesión desde los Context (no recibe props).
- * - La búsqueda guarda el texto en un ESTADO local y al enviar navega a
- *   /productos?q=texto (la vista Productos lee ese parámetro).
- */
 import { useState } from 'react'
 import { Navbar, Nav, Container, Form, Button, NavDropdown, Badge } from 'react-bootstrap'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useCarrito } from '../context/CarritoContext'
 import { useSesion } from '../context/SesionContext'
 import { obtenerCategorias } from '../data/categorias'
+import { useAlmacen } from '../data/almacen'
 import { formatoCLP } from '../utils/formato'
 
 export default function AppNavbar() {
-  const [busqueda, setBusqueda] = useState('') // estado del input "Buscar"
+  const [busqueda, setBusqueda] = useState('')
   const navigate = useNavigate()
   const { totalPrecio, totalUnidades } = useCarrito()
   const { usuario, puedeEntrarAdmin, cerrarSesion } = useSesion()
+  useAlmacen()
 
   function buscar(e) {
-    e.preventDefault() // evita que el formulario recargue la página
+    e.preventDefault()
     navigate(`/productos?q=${encodeURIComponent(busqueda.trim())}`)
   }
 
@@ -66,6 +59,7 @@ export default function AppNavbar() {
               <>
                 <span className="small text-light text-nowrap d-lg-none d-xxl-inline">Hola, {usuario.nombre}</span>
                 {puedeEntrarAdmin && <Button as={Link} to="/admin" size="sm" variant="outline-info">Panel</Button>}
+                <Button as={Link} to="/mis-compras" size="sm" variant="outline-success">Mis compras</Button>
                 <Button size="sm" variant="outline-light" onClick={cerrarSesion}>Salir</Button>
               </>
             ) : (

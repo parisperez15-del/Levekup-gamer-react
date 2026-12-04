@@ -1,7 +1,3 @@
-/**
- * Home.jsx — Página principal: Carousel (banner), categorías y destacados.
- * Usa componentes de React-Bootstrap (Carousel, Row/Col) y reutiliza ProductGrid.
- */
 import { Container, Carousel, Row, Col, Card, Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import ProductGrid from '../../components/ProductGrid'
@@ -33,23 +29,27 @@ export default function Home() {
         ))}
       </Carousel>
 
-      <h2 className="mb-3">Categorías</h2>
-      <Row xs={2} md={4} className="g-3 mb-5">
-        {categorias.map((c) => (
-          <Col key={c}>
-            <Card as={Link} to={`/categorias/${encodeURIComponent(c)}`} className="tarjeta-categoria h-100 text-decoration-none">
-              <Card.Img src={IMAGEN_POR_CATEGORIA[c] || '/img/accesorios.svg'} alt={c} />
-              <Card.Body className="text-center p-2"><strong>{c}</strong></Card.Body>
-            </Card>
-          </Col>
-        ))}
-      </Row>
+      <section aria-labelledby="titulo-categorias">
+        <h2 id="titulo-categorias" className="mb-3">Categorías</h2>
+        <Row xs={2} md={4} className="g-3 mb-5">
+          {categorias.map((c) => (
+            <Col key={c}>
+              <Card as={Link} to={`/categorias/${encodeURIComponent(c)}`} className="tarjeta-categoria h-100 text-decoration-none">
+                <Card.Img src={IMAGEN_POR_CATEGORIA[c] || '/img/accesorios.svg'} alt={c} />
+                <Card.Body className="text-center p-2"><strong>{c}</strong></Card.Body>
+              </Card>
+            </Col>
+          ))}
+        </Row>
+      </section>
 
-      <div className="d-flex justify-content-between align-items-center mb-3">
-        <h2 className="mb-0">Destacados</h2>
-        <Link to="/productos">Ver todo →</Link>
-      </div>
-      <ProductGrid productos={destacados} />
+      <section aria-labelledby="titulo-destacados">
+        <div className="d-flex justify-content-between align-items-center mb-3">
+          <h2 id="titulo-destacados" className="mb-0">Destacados</h2>
+          <Link to="/productos">Ver todo →</Link>
+        </div>
+        <ProductGrid productos={destacados} />
+      </section>
     </Container>
   )
 }

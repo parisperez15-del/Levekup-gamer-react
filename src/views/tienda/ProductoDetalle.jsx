@@ -1,9 +1,3 @@
-/**
- * ProductoDetalle.jsx — Detalle de un producto.
- * useParams() lee el ":codigo" de la URL (/productos/JM001).
- * Estado 'cantidad' para el selector; no deja pasar del stock disponible.
- * Muestra también productos relacionados (misma categoría).
- */
 import { useState } from 'react'
 import { Container, Row, Col, Button, Form, Alert, Breadcrumb, Badge } from 'react-bootstrap'
 import { Link, useParams } from 'react-router-dom'
