@@ -1,8 +1,3 @@
-/**
- * PRUEBA 05 · INTEGRANTE 1 · Tipo: LÓGICA (funciones puras)
- * Módulo: utils/validaciones.js
- * Son la base de todos los formularios: si estas fallan, fallan todos.
- */
 import { describe, it, expect } from 'vitest'
 import { validarRun, validarCorreoPermitido, validarContrasena, validarEntero } from '../utils/validaciones'
 
@@ -10,8 +5,8 @@ describe('P05 · Validaciones', () => {
   it('validarRun acepta RUN con dígito verificador correcto y rechaza incorrectos', () => {
     expect(validarRun('123456785')).toBe(true)
     expect(validarRun('19011029K')).toBe(true)
-    expect(validarRun('123456789')).toBe(false) // DV incorrecto
-    expect(validarRun('12')).toBe(false)        // muy corto
+    expect(validarRun('123456789')).toBe(false)
+    expect(validarRun('12')).toBe(false)
     expect(validarRun('')).toBe(false)
   })
 

@@ -1,9 +1,3 @@
-/**
- * PRUEBA 02 · INTEGRANTE 1 · Tipo: RENDERIZADO CORRECTO + CONDICIONAL
- * Componente: ProductGrid
- * Tarea del Anexo: "Asegúrate de que los componentes de lista rendericen
- * todos los elementos de un conjunto de datos".
- */
 import { screen } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import ProductGrid from '../components/ProductGrid'

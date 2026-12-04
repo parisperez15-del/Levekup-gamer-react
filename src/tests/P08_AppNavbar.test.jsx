@@ -1,9 +1,3 @@
-/**
- * PRUEBA 08 · INTEGRANTE 2 · Tipo: EVENTOS + MOCK de navegación
- * Componente: AppNavbar
- * vi.mock reemplaza useNavigate de react-router por una función falsa,
- * así comprobamos A DÓNDE navegaría la búsqueda sin cambiar de página.
- */
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
@@ -11,6 +5,7 @@ import AppNavbar from '../components/AppNavbar'
 import { renderConApp } from './utils'
 import { CLAVE_CARRITO } from '../context/CarritoContext'
 import { CLAVE_SESION } from '../context/SesionContext'
+import { sesionDePrueba } from './api'
 
 const navegarFalso = vi.fn()
 vi.mock('react-router-dom', async (importOriginal) => {
@@ -39,9 +34,16 @@ describe('P08 · AppNavbar', () => {
     const { unmount } = renderConApp(<AppNavbar />)
     expect(screen.getByRole('button', { name: /iniciar sesión/i })).toBeInTheDocument()
     unmount()
-    localStorage.setItem(CLAVE_SESION, JSON.stringify({ nombre: 'Benja', tipoUsuario: 'Administrador' }))
+    localStorage.setItem(CLAVE_SESION, sesionDePrueba({ nombre: 'Benja', tipoUsuario: 'Administrador' }))
     renderConApp(<AppNavbar />)
     expect(screen.getByText('Hola, Benja')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /panel/i })).toBeInTheDocument()
+  })
+
+  it('un Cliente con sesión NO ve el botón Panel (renderizado por rol) pero sí "Mis compras"', () => {
+    localStorage.setItem(CLAVE_SESION, sesionDePrueba({ nombre: 'Ana', tipoUsuario: 'Cliente' }))
+    renderConApp(<AppNavbar />)
+    expect(screen.queryByRole('button', { name: /panel/i })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /mis compras/i })).toBeInTheDocument()
   })
 })

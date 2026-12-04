@@ -1,13 +1,9 @@
-/**
- * PRUEBA 09 · INTEGRANTE 2 · Tipo: RENDERIZADO CONDICIONAL (roles)
- * Componente: RutaProtegida
- * Se monta un mini-router con /login y /admin para ver a dónde termina el usuario.
- */
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { describe, it, expect } from 'vitest'
 import RutaProtegida from '../components/RutaProtegida'
 import { SesionProvider, CLAVE_SESION } from '../context/SesionContext'
+import { sesionDePrueba } from './api'
 
 function montar({ soloAdmin = false } = {}) {
   render(
@@ -21,7 +17,7 @@ function montar({ soloAdmin = false } = {}) {
     </MemoryRouter>,
   )
 }
-const sesion = (tipoUsuario) => localStorage.setItem(CLAVE_SESION, JSON.stringify({ nombre: 'X', tipoUsuario }))
+const sesion = (tipoUsuario, opciones) => localStorage.setItem(CLAVE_SESION, sesionDePrueba({ nombre: 'X', tipoUsuario }, opciones))
 
 describe('P09 · RutaProtegida', () => {
   it('sin sesión redirige al login', () => {
@@ -40,6 +36,13 @@ describe('P09 · RutaProtegida', () => {
     sesion('Administrador')
     montar({ soloAdmin: true })
     expect(screen.getByText('Contenido secreto')).toBeInTheDocument()
+  })
+
+  it('un token EXPIRADO se descarta al recargar: se trata como sin sesión', () => {
+    sesion('Administrador', { expiraEn: Date.now() - 1000 })
+    montar()
+    expect(screen.getByText('Pantalla de login')).toBeInTheDocument()
+    expect(localStorage.getItem(CLAVE_SESION)).toBeNull()
   })
 
   it('Vendedor recibe aviso de "no tiene acceso" en secciones soloAdmin', () => {

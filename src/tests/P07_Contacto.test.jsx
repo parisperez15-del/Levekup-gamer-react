@@ -1,9 +1,3 @@
-/**
- * PRUEBA 07 · INTEGRANTE 2 · Tipo: EVENTOS + ESTADO
- * Componente: Contacto (formulario)
- * Simula que el usuario llena el formulario y lo envía; comprueba que el
- * estado cambia (mensaje de éxito, campos limpios, contador de caracteres).
- */
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect } from 'vitest'

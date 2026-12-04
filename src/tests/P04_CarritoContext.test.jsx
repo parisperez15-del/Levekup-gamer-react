@@ -1,9 +1,3 @@
-/**
- * PRUEBA 04 · INTEGRANTE 1 · Tipo: ESTADO (lógica) + PERSISTENCIA
- * Módulo: CarritoContext (hook useCarrito)
- * renderHook permite probar un hook sin dibujar una pantalla completa.
- * act() asegura que React procese el cambio de estado antes del expect.
- */
 import { renderHook, act } from '@testing-library/react'
 import { describe, it, expect } from 'vitest'
 import { CarritoProvider, useCarrito, CLAVE_CARRITO } from '../context/CarritoContext'
@@ -21,8 +15,8 @@ describe('P04 · Carrito (estado global)', () => {
 
   it('calcula el total usando el precio de oferta y lo guarda en localStorage', () => {
     const { result } = renderHook(() => useCarrito(), { wrapper })
-    act(() => result.current.agregar('JM001', 2)) // Catan: oferta $24.990
-    act(() => result.current.agregar('JM002', 1)) // Carcassonne: $24.990
+    act(() => result.current.agregar('JM001', 2))
+    act(() => result.current.agregar('JM002', 1))
     expect(result.current.totalPrecio).toBe(24990 * 2 + 24990)
     expect(JSON.parse(localStorage.getItem(CLAVE_CARRITO))).toHaveLength(2)
   })

@@ -1,11 +1,3 @@
-/**
- * PRUEBA 10 · INTEGRANTE 2 · Tipo: INTEGRACIÓN DE FLUJO (estado + eventos + datos)
- * Componente: Checkout
- * 1) Con sesión iniciada, el formulario se AUTOCOMPLETA.
- * 2) Al pagar con datos válidos se crea la orden "Pagada", se descuenta stock,
- *    se vacía el carrito y se navega a la vista de resultado.
- * 3) Con "Simular pago rechazado" la orden queda "Rechazada" y el carrito se mantiene.
- */
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Routes, Route } from 'react-router-dom'
@@ -14,7 +6,8 @@ import Checkout from '../views/tienda/Checkout'
 import { CarritoProvider, CLAVE_CARRITO } from '../context/CarritoContext'
 import { SesionProvider, CLAVE_SESION } from '../context/SesionContext'
 import { obtenerOrdenes } from '../data/ordenes'
-import { obtenerProductoPorCodigo } from '../data/productos'
+import { simularApi, sesionDePrueba } from './api'
+import { PRODUCTOS_PRUEBA } from './datosPrueba'
 
 const cliente = { nombre: 'Benjamín', apellidos: 'Meza', correo: 'benja@gmail.com', direccion: 'Av. Pajaritos 123', region: 'Región Metropolitana de Santiago', comuna: 'Maipú', tipoUsuario: 'Cliente' }
 
@@ -36,7 +29,7 @@ function montar() {
 describe('P10 · Checkout', () => {
   beforeEach(() => {
     localStorage.setItem(CLAVE_CARRITO, JSON.stringify([{ codigo: 'MS001', cantidad: 2 }]))
-    localStorage.setItem(CLAVE_SESION, JSON.stringify(cliente))
+    localStorage.setItem(CLAVE_SESION, sesionDePrueba(cliente))
   })
 
   it('autocompleta los datos del usuario logueado', () => {
@@ -46,26 +39,56 @@ describe('P10 · Checkout', () => {
     expect(screen.getByLabelText(/^comuna/i)).toHaveValue('Maipú')
   })
 
-  it('pago exitoso: crea orden Pagada, descuenta stock y vacía el carrito', async () => {
+  function backend() {
+    const peticiones = []
+    const fetchFalso = simularApi((metodo, ruta, cuerpo) => {
+      peticiones.push({ metodo, ruta, cuerpo })
+      if (metodo === 'POST' && ruta === '/ordenes') {
+        const estado = cuerpo.simularRechazo ? 'Rechazada' : 'Pagada'
+        return {
+          status: 201,
+          body: { numero: '20261126-0001', fecha: new Date().toISOString(), estado, total: 99980, cliente: cuerpo.cliente, direccion: cuerpo.direccion, items: [] },
+        }
+      }
+      if (ruta === '/auth/me') return { body: cliente }
+      if (ruta === '/productos') return { body: PRODUCTOS_PRUEBA }
+      return { status: 404 }
+    })
+    return { peticiones, fetchFalso }
+  }
+
+  it('pago exitoso: envía solo códigos/cantidades con el JWT y vacía el carrito', async () => {
     const user = userEvent.setup()
-    const stockAntes = obtenerProductoPorCodigo('MS001').stock
+    const { peticiones, fetchFalso } = backend()
     montar()
     await user.click(screen.getByRole('button', { name: /pagar ahora/i }))
 
-    expect(screen.getByText('Pantalla resultado')).toBeInTheDocument()
-    const [orden] = obtenerOrdenes()
-    expect(orden.estado).toBe('Pagada')
-    expect(orden.total).toBe(49990 * 2)
-    expect(obtenerProductoPorCodigo('MS001').stock).toBe(stockAntes - 2)
+    expect(await screen.findByText('Pantalla resultado')).toBeInTheDocument()
+    const post = peticiones.find((p) => p.metodo === 'POST')
+    expect(post.cuerpo.items).toEqual([{ codigo: 'MS001', cantidad: 2 }])
+    const llamadaPost = fetchFalso.mock.calls.find(([, o]) => o.method === 'POST')
+    expect(llamadaPost[1].headers.Authorization).toBe('Bearer token.de.prueba')
+    expect(obtenerOrdenes()[0].estado).toBe('Pagada')
     expect(JSON.parse(localStorage.getItem(CLAVE_CARRITO))).toEqual([])
   })
 
   it('pago rechazado: orden Rechazada y el carrito se conserva', async () => {
     const user = userEvent.setup()
+    backend()
     montar()
     await user.click(screen.getByLabelText(/simular pago rechazado/i))
     await user.click(screen.getByRole('button', { name: /pagar ahora/i }))
+    expect(await screen.findByText('Pantalla resultado')).toBeInTheDocument()
     expect(obtenerOrdenes()[0].estado).toBe('Rechazada')
     expect(JSON.parse(localStorage.getItem(CLAVE_CARRITO))).toHaveLength(1)
+  })
+
+  it('si el servidor falla muestra el error y no navega', async () => {
+    const user = userEvent.setup()
+    simularApi(() => ({ status: 400, body: { mensaje: 'El producto MS001 ya no existe' } }))
+    montar()
+    await user.click(screen.getByRole('button', { name: /pagar ahora/i }))
+    expect(await screen.findByText('El producto MS001 ya no existe')).toBeInTheDocument()
+    expect(screen.queryByText('Pantalla resultado')).not.toBeInTheDocument()
   })
 })
