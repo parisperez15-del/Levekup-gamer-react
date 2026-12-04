@@ -1,10 +1,3 @@
-/**
- * Carrito.jsx — Vista del carrito (Figura 5 del Anexo).
- * Izquierda: lista de productos para añadir. Derecha: tabla del carrito con
- * botones − / + , Eliminar, Limpiar y "Comprar ahora" (lleva al Checkout).
- * Todo el estado viene de useCarrito(): este componente solo lo muestra
- * y llama a sus funciones.
- */
 import { Container, Row, Col, Table, Button, Alert } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCarrito } from '../../context/CarritoContext'

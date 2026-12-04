@@ -1,18 +1,23 @@
-/**
- * ResultadoCompra.jsx — "Pago correcto" y "Pago con error" (Figuras 7 y 8).
- * UN solo componente para ambas vistas: según orden.estado se renderiza
- * el encabezado verde (éxito) o rojo (error) -> renderizado condicional.
- * La orden se busca por el número de la URL (/compra/:numero).
- */
-import { Container, Card, Button, Alert, Row, Col } from 'react-bootstrap'
+import { useEffect, useState } from 'react'
+import { Container, Card, Button, Alert, Row, Col, Spinner } from 'react-bootstrap'
 import { Link, useParams } from 'react-router-dom'
-import { obtenerOrden } from '../../data/ordenes'
+import { obtenerOrden, buscarOrden } from '../../data/ordenes'
+import { useSesion } from '../../context/SesionContext'
 import TablaResumen from '../../components/TablaResumen'
 import { formatoCLP } from '../../utils/formato'
 
 export default function ResultadoCompra() {
   const { numero } = useParams()
-  const orden = obtenerOrden(numero)
+  const { usuario } = useSesion()
+  const [orden, setOrden] = useState(() => obtenerOrden(numero))
+  const [buscando, setBuscando] = useState(!orden && Boolean(usuario))
+
+  useEffect(() => {
+    if (orden || !usuario) return
+    buscarOrden(numero).then(setOrden).catch(() => {}).finally(() => setBuscando(false))
+  }, [numero, orden, usuario])
+
+  if (buscando) return <Container className="text-center py-5"><Spinner animation="border" /></Container>
   if (!orden) return <Container><Alert variant="danger">Orden no encontrada.</Alert></Container>
 
   const exito = orden.estado === 'Pagada'
@@ -28,7 +33,7 @@ export default function ResultadoCompra() {
           ) : (
             <>
               <h1 className="fs-3 text-danger">✖ No se pudo realizar el pago nro #{orden.numero}</h1>
-              <p>Revisa el stock o tu medio de pago e inténtalo nuevamente. Tu carrito se mantiene.</p>
+              <p>{orden.motivo || 'Revisa el stock o tu medio de pago e inténtalo nuevamente.'} Tu carrito se mantiene.</p>
               <Button as={Link} to="/checkout" variant="success" className="mb-3">VOLVER A REALIZAR EL PAGO</Button>
             </>
           )}

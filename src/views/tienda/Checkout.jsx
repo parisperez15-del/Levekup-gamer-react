@@ -1,18 +1,5 @@
-/**
- * Checkout.jsx — PASO DE PAGO (Figura 6 del Anexo)
- * ------------------------------------------------------------------
- * 1. Muestra el resumen del carrito.
- * 2. Pide datos del cliente y dirección de entrega.
- *    -> Si hay sesión iniciada, se AUTOCOMPLETAN (nota del Anexo).
- * 3. Al pagar:
- *    - Valida el formulario.
- *    - Simula la pasarela de pago: falla si algún producto supera el stock
- *      o si se marca "Simular pago rechazado" (para mostrar en la presentación).
- *    - Crea la orden (Pagada o Rechazada) y navega a /compra/:numero.
- *    - Si fue exitosa: descuenta stock y vacía el carrito.
- */
 import { useState } from 'react'
-import { Container, Card, Form, Button, Row, Col, Alert } from 'react-bootstrap'
+import { Container, Card, Form, Button, Row, Col, Alert, Spinner } from 'react-bootstrap'
 import { Link, useNavigate } from 'react-router-dom'
 import { useCarrito } from '../../context/CarritoContext'
 import { useSesion } from '../../context/SesionContext'
@@ -20,7 +7,7 @@ import CampoFormulario from '../../components/CampoFormulario'
 import SelectorRegionComuna from '../../components/SelectorRegionComuna'
 import TablaResumen from '../../components/TablaResumen'
 import { crearOrden } from '../../data/ordenes'
-import { descontarStock } from '../../data/productos'
+import { useDatos } from '../../context/DatosContext'
 import { formatoCLP } from '../../utils/formato'
 import { validarRequerido, validarCorreoPermitido, validarLargo } from '../../utils/validaciones'
 
@@ -39,8 +26,10 @@ export default function Checkout() {
   const { detalle, totalPrecio, vaciar } = useCarrito()
   const { usuario } = useSesion()
   const navigate = useNavigate()
+  const { recargarCatalogo } = useDatos()
+  const [enviando, setEnviando] = useState(false)
+  const [mensaje, setMensaje] = useState('')
 
-  // Estado inicial: si hay usuario logueado, se precargan sus datos.
   const [form, setForm] = useState(() => ({
     nombre: usuario?.nombre || '',
     apellidos: usuario?.apellidos || '',
@@ -61,30 +50,26 @@ export default function Checkout() {
     return <Container><Alert variant="secondary">No hay productos para pagar. <Link to="/productos">Ir a la tienda</Link></Alert></Container>
   }
 
-  // Ítems "planos" para guardar en la orden y mostrar en tablas.
   const items = detalle.map((d) => ({ codigo: d.codigo, nombre: d.producto.nombre, precio: d.precio, cantidad: d.cantidad, subtotal: d.subtotal }))
 
-  function pagar(e) {
+  async function pagar(e) {
     e.preventDefault()
     const errs = validarCheckout(form)
     setErrores(errs)
     if (Object.keys(errs).length) return
 
-    const sinStock = detalle.some((d) => d.cantidad > d.producto.stock)
-    const exito = !sinStock && !simularRechazo
     const { nombre, apellidos, correo, ...direccion } = form
-    const orden = crearOrden({
-      cliente: { nombre, apellidos, correo },
-      direccion,
-      items,
-      total: totalPrecio,
-      estado: exito ? 'Pagada' : 'Rechazada',
-    })
-    if (exito) {
-      descontarStock(items)
-      vaciar()
+    setEnviando(true)
+    setMensaje('')
+    try {
+      const orden = await crearOrden({ cliente: { nombre, apellidos, correo }, direccion, items, simularRechazo })
+      if (orden.estado === 'Pagada') vaciar()
+      await recargarCatalogo().catch(() => {})
+      navigate(`/compra/${orden.numero}`)
+    } catch (err) {
+      setMensaje(err.message)
+      setEnviando(false)
     }
-    navigate(`/compra/${orden.numero}`)
   }
 
   return (
@@ -100,6 +85,7 @@ export default function Checkout() {
           </div>
           <div className="mt-3"><TablaResumen items={items} /></div>
 
+          {mensaje && <Alert variant="danger" className="mt-3">{mensaje}</Alert>}
           <Form noValidate onSubmit={pagar}>
             <h2 className="fs-5">Información del cliente</h2>
             <Row>
@@ -123,7 +109,9 @@ export default function Checkout() {
               onChange={(e) => setSimularRechazo(e.target.checked)}
             />
             <div className="text-end">
-              <Button type="submit" variant="success" size="lg">Pagar ahora {formatoCLP(totalPrecio)}</Button>
+              <Button type="submit" variant="success" size="lg" disabled={enviando}>
+                {enviando ? <><Spinner size="sm" animation="border" /> Procesando pago…</> : <>Pagar ahora {formatoCLP(totalPrecio)}</>}
+              </Button>
             </div>
           </Form>
         </Card.Body>
