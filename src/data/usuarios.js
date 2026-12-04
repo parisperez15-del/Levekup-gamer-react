@@ -1,68 +1,58 @@
-/**
- * usuarios.js — "BASE DE DATOS" SIMULADA DE USUARIOS + CRUD
- * Clave localStorage: 'levelup_usuarios'.
- *
- * Cuentas de prueba (para la presentación):
- *   admin@duoc.cl       / admin123  -> Administrador (acceso total al panel)
- *   vendedor@gmail.com  / vend123   -> Vendedor (solo productos y órdenes)
- *   Cualquiera que se registre       -> Cliente (solo tienda)
- */
-import { leer, guardar } from '../utils/storage'
+import { api } from '../api/cliente'
+import { notificar } from './almacen'
 
-const CLAVE = 'levelup_usuarios'
+let usuarios = []
 
-export const USUARIOS_INICIALES = [
-  { run: '123456785', nombre: 'Administradora', apellidos: 'Level-Up', correo: 'admin@duoc.cl', contrasena: 'admin123', tipoUsuario: 'Administrador', region: 'Región Metropolitana de Santiago', comuna: 'Maipú', direccion: 'Av. Principal 123' },
-  { run: '987654325', nombre: 'Vendedor', apellidos: 'Demo', correo: 'vendedor@gmail.com', contrasena: 'vend123', tipoUsuario: 'Vendedor', region: 'Región de Ñuble', comuna: 'Chillán', direccion: 'Calle Comercio 456' },
-]
-
-/* READ */
-export function obtenerUsuarios() {
-  const u = leer(CLAVE, null)
-  if (u) return u
-  guardar(CLAVE, USUARIOS_INICIALES)
-  return [...USUARIOS_INICIALES]
+export async function cargarUsuarios() {
+  establecerUsuarios(await api.get('/usuarios'))
+  return usuarios
 }
 
-export function buscarUsuarioPorCorreo(correo) {
-  return obtenerUsuarios().find((u) => u.correo.toLowerCase() === (correo || '').toLowerCase())
+export function establecerUsuarios(lista) {
+  usuarios = Array.isArray(lista) ? lista : []
+  notificar()
+}
+
+export function obtenerUsuarios() {
+  return usuarios
 }
 
 export function buscarUsuarioPorRun(run) {
-  return obtenerUsuarios().find((u) => u.run === run)
+  return usuarios.find((u) => u.run === run)
 }
 
-/** Valida correo + contraseña. Devuelve el usuario (sin contraseña) o null. */
-export function autenticar(correo, contrasena) {
-  const u = buscarUsuarioPorCorreo(correo)
-  if (!u || u.contrasena !== contrasena) return null
-  const { contrasena: _omitida, ...sinClave } = u
-  return sinClave
+export async function obtenerHistorial(run) {
+  return api.get(`/usuarios/${encodeURIComponent(run)}/ordenes`)
 }
 
-/* CREATE */
-export function crearUsuario(usuario) {
-  if (buscarUsuarioPorCorreo(usuario.correo)) throw new Error('El correo ya está registrado')
-  if (buscarUsuarioPorRun(usuario.run)) throw new Error('El RUN ya está registrado')
-  const nuevo = { tipoUsuario: 'Cliente', ...usuario }
-  guardar(CLAVE, [...obtenerUsuarios(), nuevo])
+function aPeticion(u) {
+  return {
+    run: String(u.run || '').toUpperCase(),
+    nombre: u.nombre,
+    apellidos: u.apellidos,
+    correo: u.correo,
+    contrasena: u.contrasena || null,
+    tipoUsuario: u.tipoUsuario || 'Cliente',
+    region: u.region,
+    comuna: u.comuna,
+    direccion: u.direccion,
+  }
+}
+
+export async function crearUsuario(usuario) {
+  const nuevo = await api.post('/usuarios', aPeticion(usuario))
+  establecerUsuarios([...usuarios, nuevo])
   return nuevo
 }
 
-/* UPDATE */
-export function actualizarUsuario(run, cambios) {
-  const usuarios = obtenerUsuarios()
-  const i = usuarios.findIndex((u) => u.run === run)
-  if (i === -1) throw new Error('Usuario no encontrado')
-  // Si la contraseña viene vacía en el formulario de edición, se conserva la anterior.
-  const datos = { ...cambios }
-  if (!datos.contrasena) delete datos.contrasena
-  usuarios[i] = { ...usuarios[i], ...datos, run }
-  guardar(CLAVE, usuarios)
-  return usuarios[i]
+export async function actualizarUsuario(run, cambios) {
+  const actual = buscarUsuarioPorRun(run) || {}
+  const actualizado = await api.put(`/usuarios/${encodeURIComponent(run)}`, aPeticion({ ...actual, ...cambios, run }))
+  establecerUsuarios(usuarios.map((u) => (u.run === run ? actualizado : u)))
+  return actualizado
 }
 
-/* DELETE */
-export function eliminarUsuario(run) {
-  guardar(CLAVE, obtenerUsuarios().filter((u) => u.run !== run))
+export async function eliminarUsuario(run) {
+  await api.delete(`/usuarios/${encodeURIComponent(run)}`)
+  establecerUsuarios(usuarios.filter((u) => u.run !== run))
 }

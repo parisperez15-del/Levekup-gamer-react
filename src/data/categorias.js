@@ -1,37 +1,50 @@
-/**
- * categorias.js — CRUD de categorías (vista admin Categoría → Nueva / Editar).
- * Persistido en localStorage con la clave 'levelup_categorias'.
- */
-import { leer, guardar } from '../utils/storage'
+import { api } from '../api/cliente'
+import { notificar } from './almacen'
 
-const CLAVE = 'levelup_categorias'
+let categorias = []
 
-export const CATEGORIAS_INICIALES = [
-  'Juegos de Mesa', 'Accesorios', 'Consolas', 'Computadores Gamers', 'Sillas Gamers',
-  'Mouse', 'Mousepad', 'Poleras Personalizadas', 'Polerones Gamers Personalizados', 'Servicio Técnico',
-]
+export async function cargarCategorias() {
+  establecerCategorias(await api.get('/categorias'))
+  return categorias
+}
+
+export function establecerCategorias(lista) {
+  categorias = (Array.isArray(lista) ? lista : []).map((c, i) =>
+    typeof c === 'string' ? { id: i + 1, nombre: c, cantidadProductos: 0 } : c,
+  )
+  notificar()
+}
 
 export function obtenerCategorias() {
-  const cats = leer(CLAVE, null)
-  if (cats) return cats
-  guardar(CLAVE, CATEGORIAS_INICIALES)
-  return [...CATEGORIAS_INICIALES]
+  return categorias.map((c) => c.nombre)
 }
 
-export function crearCategoria(nombre) {
+export function obtenerCategoriasDetalle() {
+  return categorias
+}
+
+function idDe(nombre) {
+  const c = categorias.find((x) => x.nombre === nombre)
+  if (!c) throw new Error('Categoría no encontrada')
+  return c.id
+}
+
+export async function crearCategoria(nombre) {
   const limpio = (nombre || '').trim()
   if (!limpio) throw new Error('El nombre es obligatorio')
-  const cats = obtenerCategorias()
-  if (cats.some((c) => c.toLowerCase() === limpio.toLowerCase())) throw new Error('La categoría ya existe')
-  guardar(CLAVE, [...cats, limpio])
-  return limpio
+  const nueva = await api.post('/categorias', { nombre: limpio })
+  establecerCategorias([...categorias, nueva])
+  return nueva
 }
 
-export function actualizarCategoria(anterior, nuevo) {
-  const cats = obtenerCategorias().map((c) => (c === anterior ? nuevo.trim() : c))
-  guardar(CLAVE, cats)
+export async function actualizarCategoria(anterior, nuevo) {
+  const actualizada = await api.put(`/categorias/${idDe(anterior)}`, { nombre: nuevo.trim() })
+  establecerCategorias(categorias.map((c) => (c.id === actualizada.id ? actualizada : c)))
+  return actualizada
 }
 
-export function eliminarCategoria(nombre) {
-  guardar(CLAVE, obtenerCategorias().filter((c) => c !== nombre))
+export async function eliminarCategoria(nombre) {
+  const id = idDe(nombre)
+  await api.delete(`/categorias/${id}`)
+  establecerCategorias(categorias.filter((c) => c.id !== id))
 }

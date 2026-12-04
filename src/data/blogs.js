@@ -1,4 +1,3 @@
-/** Contenido estático de los blogs (Blogs → Detalle blog #1 / #2). */
 export const BLOGS = [
   {
     id: 1,

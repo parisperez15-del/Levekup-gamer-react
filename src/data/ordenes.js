@@ -1,39 +1,54 @@
-/**
- * ordenes.js — Órdenes/boletas generadas en el Checkout.
- * Clave localStorage: 'levelup_ordenes'.
- * Cada orden guarda los datos del cliente, la dirección, los ítems
- * (con el precio al momento de comprar), el total y el estado
- * ('Pagada' o 'Rechazada').
- */
+import { api } from '../api/cliente'
 import { leer, guardar } from '../utils/storage'
+import { notificar } from './almacen'
 
-const CLAVE = 'levelup_ordenes'
+const CLAVE_ULTIMA = 'levelup_ultima_orden'
+let ordenes = []
+
+export async function cargarOrdenes() {
+  establecerOrdenes(await api.get('/ordenes'))
+  return ordenes
+}
+
+export async function cargarMisOrdenes() {
+  return api.get('/ordenes/mias')
+}
+
+export function establecerOrdenes(lista) {
+  ordenes = Array.isArray(lista) ? lista : []
+  notificar()
+}
 
 export function obtenerOrdenes() {
-  return leer(CLAVE, [])
+  return ordenes
 }
 
 export function obtenerOrden(numero) {
-  return obtenerOrdenes().find((o) => o.numero === String(numero))
+  const n = String(numero)
+  const ultima = leer(CLAVE_ULTIMA, null)
+  return ordenes.find((o) => o.numero === n) || (ultima?.numero === n ? ultima : undefined)
 }
 
-/** Órdenes de un cliente (historial de compras en admin). */
+export async function buscarOrden(numero) {
+  return api.get(`/ordenes/${encodeURIComponent(numero)}`)
+}
+
 export function obtenerOrdenesPorCorreo(correo) {
-  return obtenerOrdenes().filter((o) => o.cliente.correo.toLowerCase() === (correo || '').toLowerCase())
+  return ordenes.filter((o) => o.cliente.correo.toLowerCase() === (correo || '').toLowerCase())
 }
 
-/** Crea la orden con un número correlativo tipo 20261020-0001. */
-export function crearOrden({ cliente, direccion, items, total, estado }) {
-  const ordenes = obtenerOrdenes()
-  const hoy = new Date()
-  const fecha = hoy.toISOString().slice(0, 10).replaceAll('-', '')
-  const numero = `${fecha}-${String(ordenes.length + 1).padStart(4, '0')}`
-  const orden = { numero, fecha: hoy.toISOString(), cliente, direccion, items, total, estado }
-  guardar(CLAVE, [...ordenes, orden])
+export async function crearOrden({ cliente, direccion, items, simularRechazo = false }) {
+  const orden = await api.post('/ordenes', {
+    cliente,
+    direccion,
+    items: items.map((i) => ({ codigo: i.codigo, cantidad: i.cantidad })),
+    simularRechazo,
+  })
+  guardar(CLAVE_ULTIMA, orden)
+  establecerOrdenes([orden, ...ordenes])
   return orden
 }
 
-/** Suma del total de las órdenes pagadas (dashboard / reportes). */
 export function totalVentas() {
-  return obtenerOrdenes().filter((o) => o.estado === 'Pagada').reduce((acc, o) => acc + o.total, 0)
+  return ordenes.filter((o) => o.estado === 'Pagada').reduce((acc, o) => acc + o.total, 0)
 }
