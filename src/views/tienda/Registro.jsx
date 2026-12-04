@@ -1,23 +1,13 @@
-/**
- * Registro.jsx — FORMULARIO DE REGISTRO DE USUARIO (rol Cliente)
- * Estado 'form' con todos los campos; 'errores' con mensajes por campo.
- * Reglas (Anexo 1): RUN válido (módulo 11), nombre máx 50, apellidos máx 100,
- * correo con dominio permitido, contraseña 4-10 y confirmación igual,
- * región/comuna obligatorias, dirección máx 300.
- * Al registrarse queda logueado y vuelve a la tienda.
- */
 import { useState } from 'react'
-import { Container, Card, Form, Button, Row, Col, Alert } from 'react-bootstrap'
+import { Container, Card, Form, Button, Row, Col, Alert, Spinner } from 'react-bootstrap'
 import { useNavigate } from 'react-router-dom'
 import CampoFormulario from '../../components/CampoFormulario'
 import SelectorRegionComuna from '../../components/SelectorRegionComuna'
-import { crearUsuario } from '../../data/usuarios'
 import { useSesion } from '../../context/SesionContext'
 import { validarRequerido, validarRun, validarLargo, validarCorreoPermitido, validarContrasena } from '../../utils/validaciones'
 
 const VACIO = { run: '', nombre: '', apellidos: '', correo: '', contrasena: '', confirmar: '', region: '', comuna: '', direccion: '' }
 
-/** Validación del formulario de usuario. 'edicion' permite contraseña vacía (se conserva). */
 export function validarUsuario(f, { edicion = false } = {}) {
   const e = {}
   if (!validarRun(f.run)) e.run = 'RUN inválido (sin puntos ni guion, ej: 19011029K)'
@@ -38,24 +28,27 @@ export default function Registro() {
   const [form, setForm] = useState(VACIO)
   const [errores, setErrores] = useState({})
   const [mensaje, setMensaje] = useState('')
-  const { establecerUsuario } = useSesion()
+  const [enviando, setEnviando] = useState(false)
+  const { registrar } = useSesion()
   const navigate = useNavigate()
 
   const cambiar = (campo, valor) => setForm((f) => ({ ...f, [campo]: valor }))
   const manejarCambio = (e) => cambiar(e.target.name, e.target.value)
 
-  function manejarEnvio(e) {
+  async function manejarEnvio(e) {
     e.preventDefault()
     const errs = validarUsuario(form)
     setErrores(errs)
     if (Object.keys(errs).length) return
+    setEnviando(true)
     try {
       const { confirmar: _c, ...usuario } = form
-      const nuevo = crearUsuario({ ...usuario, run: form.run.toUpperCase(), tipoUsuario: 'Cliente' })
-      establecerUsuario(nuevo)
+      await registrar({ ...usuario, run: form.run.toUpperCase(), tipoUsuario: 'Cliente' })
       navigate('/')
     } catch (err) {
       setMensaje(err.message)
+    } finally {
+      setEnviando(false)
     }
   }
 
@@ -76,7 +69,9 @@ export default function Registro() {
             </Row>
             <SelectorRegionComuna region={form.region} comuna={form.comuna} onCambiar={cambiar} errores={errores} />
             <CampoFormulario id="direccion" etiqueta="Dirección" requerido valor={form.direccion} onChange={manejarCambio} error={errores.direccion} />
-            <Button type="submit" variant="primary" className="w-100">Registrarme</Button>
+            <Button type="submit" variant="primary" className="w-100" disabled={enviando}>
+              {enviando ? <><Spinner size="sm" animation="border" /> Creando cuenta…</> : 'Registrarme'}
+            </Button>
           </Form>
         </Card.Body>
       </Card>
